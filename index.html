@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexFin - Personal Finance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Auth View (Login / Register) -->
+    <div id="auth-view" class="view-container active">
+        <div class="glass-card auth-card">
+            <h1 class="brand-title">NexFin</h1>
+            
+            <div id="login-form-container">
+                <h2>Iniciar Sesión</h2>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">Entrar</button>
+                    <p class="auth-switch">¿No tienes cuenta? <a href="#" id="go-to-register">Regístrate</a></p>
+                </form>
+            </div>
+
+            <div id="register-form-container" class="hidden">
+                <h2>Crear Cuenta</h2>
+                <form id="register-form">
+                    <div class="input-group">
+                        <label>Nombre</label>
+                        <input type="text" id="reg-nombre" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">Registrarse</button>
+                    <p class="auth-switch">¿Ya tienes cuenta? <a href="#" id="go-to-login">Inicia Sesión</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout (App) -->
+    <div id="main-layout" class="layout-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h2 class="brand-title-small">NexFin</h2>
+                <div class="workspace-selector">
+                    <label>Workspace Activo</label>
+                    <select id="workspace-select"></select>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-target="dashboard-view">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </button>
+                <button class="nav-item" data-target="transactions-view">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Movimientos
+                </button>
+                <button class="nav-item" data-target="accounts-view">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                    Cuentas
+                </button>
+                <button class="nav-item" data-target="categories-view">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    Categorías
+                </button>
+                <button class="nav-item" data-target="beneficiaries-view">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    Beneficiarios
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info" id="user-display-name">Usuario</div>
+                <button id="logout-btn" class="btn btn-outline w-full">Cerrar Sesión</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="content-section active">
+                <header class="section-header">
+                    <h1>Resumen Financiero</h1>
+                    <div class="month-selector">
+                        <select id="dash-month"></select>
+                        <select id="dash-year"></select>
+                    </div>
+                </header>
+                <div class="dashboard-grid">
+                    <div class="glass-card stat-card total-ingresos">
+                        <h3>Ingresos del Mes</h3>
+                        <p class="amount" id="dash-ingresos">$0.00</p>
+                    </div>
+                    <div class="glass-card stat-card total-gastos">
+                        <h3>Gastos del Mes</h3>
+                        <p class="amount" id="dash-gastos">$0.00</p>
+                    </div>
+                    <div class="glass-card stat-card balance">
+                        <h3>Balance</h3>
+                        <p class="amount" id="dash-balance">$0.00</p>
+                    </div>
+                </div>
+                <div class="charts-container">
+                    <div class="glass-card chart-wrapper">
+                        <h3>Gastos por Categoría</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions View -->
+            <section id="transactions-view" class="content-section hidden">
+                <header class="section-header">
+                    <h1>Movimientos</h1>
+                    <button class="btn btn-primary" onclick="app.ui.openModal('transaction-modal')">+ Nuevo Movimiento</button>
+                </header>
+                <div class="glass-card table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Beneficiario</th>
+                                <th>Tipo</th>
+                                <th>Monto</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Accounts View -->
+            <section id="accounts-view" class="content-section hidden">
+                <header class="section-header">
+                    <h1>Cuentas</h1>
+                    <button class="btn btn-primary" onclick="app.ui.openModal('account-modal')">+ Nueva Cuenta</button>
+                </header>
+                <div class="glass-card">
+                    <ul class="item-list" id="accounts-list">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Categories View -->
+            <section id="categories-view" class="content-section hidden">
+                <header class="section-header">
+                    <h1>Categorías</h1>
+                    <button class="btn btn-primary" onclick="app.ui.openModal('category-modal')">+ Nueva Categoría</button>
+                </header>
+                <div class="glass-card">
+                    <ul class="item-list" id="categories-list">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Beneficiaries View -->
+            <section id="beneficiaries-view" class="content-section hidden">
+                <header class="section-header">
+                    <h1>Beneficiarios</h1>
+                    <button class="btn btn-primary" onclick="app.ui.openModal('beneficiary-modal')">+ Nuevo Beneficiario</button>
+                </header>
+                <div class="glass-card">
+                    <ul class="item-list" id="beneficiaries-list">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Account Modal -->
+    <div id="account-modal" class="modal-backdrop hidden">
+        <div class="modal glass-card">
+            <h2>Crear Cuenta</h2>
+            <form id="form-account">
+                <div class="input-group">
+                    <label>Nombre de Cuenta</label>
+                    <input type="text" id="acc-nombre" required>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Tipo de Cuenta</label>
+                        <select id="acc-tipo" required>
+                            <option value="EFECTIVO">Efectivo</option>
+                            <option value="AHORROS">Ahorros</option>
+                            <option value="CORRIENTE">Corriente</option>
+                            <option value="TARJETA_CREDITO">Tarjeta de Crédito</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Saldo Inicial</label>
+                        <input type="number" id="acc-saldo" step="0.01" value="0" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="app.ui.closeModal('account-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="category-modal" class="modal-backdrop hidden">
+        <div class="modal glass-card">
+            <h2>Crear Categoría</h2>
+            <form id="form-category">
+                <div class="input-group">
+                    <label>Nombre de Categoría</label>
+                    <input type="text" id="cat-nombre" required>
+                </div>
+                <div class="input-group">
+                    <label>Tipo</label>
+                    <select id="cat-tipo" required>
+                        <option value="INGRESO">Ingreso</option>
+                        <option value="GASTO">Gasto</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="app.ui.closeModal('category-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Beneficiary Modal -->
+    <div id="beneficiary-modal" class="modal-backdrop hidden">
+        <div class="modal glass-card">
+            <h2>Crear Beneficiario</h2>
+            <form id="form-beneficiary">
+                <div class="input-group">
+                    <label>Nombre del Beneficiario</label>
+                    <input type="text" id="ben-nombre" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="app.ui.closeModal('beneficiary-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transaction-modal" class="modal-backdrop hidden">
+        <div class="modal glass-card">
+            <h2>Registrar Movimiento</h2>
+            <form id="form-transaction">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Tipo</label>
+                        <select id="tx-tipo" required>
+                            <option value="INGRESO">Ingreso</option>
+                            <option value="GASTO" selected>Gasto</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Categoría</label>
+                        <select id="tx-categoria" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Monto</label>
+                        <input type="number" id="tx-monto" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Fecha</label>
+                        <input type="date" id="tx-fecha" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Beneficiario (Opcional)</label>
+                    <select id="tx-beneficiario">
+                        <option value="">Ninguno</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Descripción</label>
+                    <input type="text" id="tx-descripcion" required>
+                </div>
+                <div class="form-row">
+                    <div class="input-group" id="tx-account-group">
+                        <label>Medio de Pago</label>
+                        <select id="tx-medio" required>
+                            <option value="EFECTIVO" selected>Efectivo</option>
+                            <option value="CUENTA">Cuenta Bancaria</option>
+                            <option value="TARJETA">Tarjeta de Crédito</option>
+                        </select>
+                    </div>
+                    <div class="input-group hidden" id="tx-cuenta-wrapper">
+                        <label>Selecciona tu Cuenta / Tarjeta</label>
+                        <select id="tx-cuenta"></select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="app.ui.closeModal('transaction-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js?v=2"></script>
+</body>
+</html>
